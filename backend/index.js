@@ -5,88 +5,52 @@ const cors = require("cors");
 const path = require("path");
 const fs = require("fs");
 
+dotenv.config({ path: "config.env" });
+
 const app = express();
 
-// ======================================
-// Paths
-// ======================================
-
-const uploadsDir = path.join(__dirname, "uploads");
-const frontendPath = path.join(
-    __dirname,
-    "../frontend/dist/frontend/browser"
-);
-
-// Ensure uploads folder exists
-if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// ======================================
-// Load Environment Variables
-// ======================================
-
-dotenv.config({
-    path: "config.env"
-});
-
-console.log("Secret key loaded:", !!process.env.secret_key);
-
-// ======================================
+// ================================
 // Middleware
-// ======================================
+// ================================
 
 app.use(cors());
 app.use(express.json());
 
-// Serve uploaded files
+// ================================
+// Uploads
+// ================================
+
+const uploadsDir = path.join(__dirname, "uploads");
+
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 app.use("/uploads", express.static(uploadsDir));
 
-// ======================================
-// API Routes
-// ======================================
+// ================================
+// Routes
+// ================================
 
 const authRoute = require("./routes/auth.route");
-app.use("/auth", authRoute);
-
 const profileRoute = require("./routes/profile.route");
-app.use("/", profileRoute);
-
 const taskRoute = require("./routes/task.route");
+
+app.use("/auth", authRoute);
+app.use("/profile", profileRoute);
 app.use("/tasks", taskRoute);
 
-// ======================================
-// Serve Angular Frontend
-// ======================================
-
-app.use(express.static(frontendPath));
-
-// Angular fallback
-app.use((req, res, next) => {
-    if (
-        req.method === "GET" &&
-        !req.path.startsWith("/auth") &&
-        !req.path.startsWith("/tasks") &&
-        !req.path.startsWith("/uploads")
-    ) {
-        return res.sendFile(
-            path.join(frontendPath, "index.html")
-        );
-    }
-
-    next();
-});
-
-// ======================================
+// ================================
 // Error Handler
-// ======================================
+// ================================
 
 const errorHandler = require("./middlewares/errorHandler.middleware");
+
 app.use(errorHandler);
 
-// ======================================
-// Database Connection
-// ======================================
+// ================================
+// Database
+// ================================
 
 mongoose
     .connect(process.env.MONGO_URL)
@@ -97,12 +61,20 @@ mongoose
         console.log("Database connection error:", err);
     });
 
-// ======================================
-// Start Server
-// ======================================
+// ================================
+// Local Development
+// ================================
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
+
+// ================================
+// Vercel
+// ================================
+
+module.exports = app;
