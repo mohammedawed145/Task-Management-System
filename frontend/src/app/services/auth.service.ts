@@ -7,7 +7,7 @@ import { User, AuthResponse } from '../models/user.model';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:3000/auth';
+  private apiUrl = 'https://task-management-system-z5t3.vercel.app/auth';
   private tokenKey = 'task_app_token';
   private userKey = 'task_app_user';
 

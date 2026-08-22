@@ -13,7 +13,7 @@ export interface ProfileResponse {
   providedIn: 'root'
 })
 export class ProfileService {
-  private apiUrl = 'http://localhost:3000/profile';
+  private apiUrl = 'https://task-management-system-z5t3.vercel.app/profile';
 
   constructor(private http: HttpClient) {}
 
