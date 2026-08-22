@@ -1,0 +1,26 @@
+{
+  "name": "task-management-system--main",
+  "version": "1.0.0",
+  "description": "A Task Management System built using Node.js, Express.js, MongoDB, and Angular.",
+  "main": "index.js",
+ "scripts": {
+  "start": "concurrently \"npm start --prefix backend\" \"npm start --prefix frontend\"",
+  "backend": "npm start --prefix backend",
+  "frontend": "npm start --prefix frontend"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohammedawed145/Task-Management-System.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mohammedawed145/Task-Management-System/issues"
+  },
+  "homepage": "https://github.com/mohammedawed145/Task-Management-System#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
+}
