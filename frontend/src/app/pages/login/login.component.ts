@@ -139,7 +139,9 @@ export class LoginComponent {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err.error?.msg || 'Invalid email or password. Please try again.';
+        this.errorMessage = err.status === 0
+          ? 'Cannot connect to the server. Please try again later.'
+          : err.error?.msg || 'Invalid email or password. Please try again.';
       }
     });
   }

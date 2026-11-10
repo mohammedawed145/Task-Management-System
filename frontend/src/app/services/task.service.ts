@@ -7,7 +7,7 @@ import { Task, TasksResponse, TaskResponse } from '../models/task.model';
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = 'https://task-management-system-z5t3.vercel.app/tasks';
+  private apiUrl = 'https://task-management-system-seven-alpha.vercel.app/tasks';
 
   constructor(private http: HttpClient) {}
 

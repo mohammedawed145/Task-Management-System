@@ -5,7 +5,10 @@ const cors = require("cors");
 const path = require("path");
 const fs = require("fs");
 
-dotenv.config({ path: "config.env" });
+// Resolve the local env file relative to this file instead of process.cwd().
+// This keeps the backend working when started from the repository root and
+// when it is loaded as a Vercel serverless function.
+dotenv.config({ path: path.join(__dirname, "config.env") });
 
 const app = express();
 
@@ -28,6 +31,47 @@ if (!fs.existsSync(uploadsDir)) {
 
 app.use("/uploads", express.static(uploadsDir));
 
+// Keep one connection promise per serverless instance and wait for it before
+// handling database-backed requests. Without this, Vercel can receive a
+// register/login request while Mongoose is still connecting.
+let dbConnectionPromise;
+
+const connectToDatabase = async () => {
+    if (!process.env.MONGO_URL) {
+        throw new Error("MONGO_URL is not configured");
+    }
+
+    if (mongoose.connection.readyState === 1) {
+        return;
+    }
+
+    if (!dbConnectionPromise) {
+        dbConnectionPromise = mongoose.connect(process.env.MONGO_URL).catch((err) => {
+            dbConnectionPromise = undefined;
+            throw err;
+        });
+    }
+
+    await dbConnectionPromise;
+};
+
+app.use(async (req, res, next) => {
+    if (req.method === "OPTIONS") {
+        return next();
+    }
+
+    try {
+        await connectToDatabase();
+        next();
+    } catch (err) {
+        console.error("Database connection error:", err.message);
+        res.status(503).json({
+            success: false,
+            msg: "Database is unavailable. Please try again later."
+        });
+    }
+});
+
 // ================================
 // Routes
 // ================================
@@ -47,19 +91,6 @@ app.use("/tasks", taskRoute);
 const errorHandler = require("./middlewares/errorHandler.middleware");
 
 app.use(errorHandler);
-
-// ================================
-// Database
-// ================================
-
-mongoose
-    .connect(process.env.MONGO_URL)
-    .then(() => {
-        console.log("Database connected");
-    })
-    .catch((err) => {
-        console.log("Database connection error:", err);
-    });
 
 // ================================
 // Local Development

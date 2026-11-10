@@ -175,7 +175,9 @@ export class RegisterComponent {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err.error?.msg || 'Registration failed. Please check your details.';
+        this.errorMessage = err.status === 0
+          ? 'Cannot connect to the server. Please try again later.'
+          : err.error?.msg || 'Registration failed. Please check your details.';
       }
     });
   }
